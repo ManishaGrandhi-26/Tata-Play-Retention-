@@ -71,3 +71,43 @@ Blank payment mode: 116
 Distinct raw city spellings: 22
 Distinct raw auto_renew spellings: 6
 Blank next cycle recharge: 516
+
+Recharges audit report
+
+Shape: (13055, 6)
+
+Data Types:
+recharge_id      str
+subscriber_id    str
+recharge_date    str
+amount_inr       str
+status           str
+channel          str
+dtype: object
+
+Missing Values:
+recharge_id      0
+subscriber_id    0
+recharge_date    0
+amount_inr       0
+status           0
+channel          0
+dtype: int64
+
+Missing Percentage:
+recharge_id      0.0
+subscriber_id    0.0
+recharge_date    0.0
+amount_inr       0.0
+status           0.0
+channel          0.0
+dtype: float64
+
+Exact Duplicates:
+60
+
+RECHARGE REFERENCE CHECKS
+Distinct recharge IDs: 12995
+Amount values that are not plain numbers: 366
+Distinct raw status spellings: 6
+Rows with unknown subscriber IDs: 10
