@@ -63,11 +63,6 @@ print("Database location:", DB_PATH)
 
 #LOAD SQL QUERIES FROM FILE
 
-
-# --------------------------------------------------
-# 4. LOAD SQL QUERIES FROM FILE
-# --------------------------------------------------
-
 with open(SQL_FILE, "r", encoding="utf-8") as file:
     sql_content = file.read()
 
@@ -140,9 +135,9 @@ print(premium_check.to_string(index=False))
 
 # Q2 - SUBSCRIBERS WHO NEVER SUCCESSFULLY RECHARGED
 
-print("\n" + "=" * 65)
+print()
 print("Q2 - SUBSCRIBERS WHO NEVER SUCCESSFULLY RECHARGED")
-print("=" * 65)
+print()
 
 q2_result = pd.read_sql_query(
     queries["Q2"],
@@ -160,9 +155,9 @@ print("Subscribers with zero tenure:", zero_tenure_count)
 
 # Q3 - RANKING WITHIN EACH CITY
 
-print("\n" + "=" * 65)
+print()
 print("Q3 - RANKING WITHIN EACH CITY")
-print("=" * 65)
+print()
 
 q3_result = pd.read_sql_query(
     queries["Q3"],
@@ -206,9 +201,9 @@ print(kolkata_top_four.to_string(index=False))
 
 # Q4 - RUNNING TOTAL
 
-print("\n" + "=" * 65)
+print()
 print("Q4 - RUNNING TOTAL FOR TP00010")
-print("=" * 65)
+print()
 
 q4_result = pd.read_sql_query(
     queries["Q4"],
