@@ -111,3 +111,43 @@ Distinct recharge IDs: 12995
 Amount values that are not plain numbers: 366
 Distinct raw status spellings: 6
 Rows with unknown subscriber IDs: 10
+
+
+SQL Output
+-------------
+Query-1
+
+plan_name  total_revenue  average_recharge  unique_subscribers
+  Premium      1471199.0            860.35                 339
+  
+Query-2
+
+An INNER JOIN returns only records that have matching rows in both tables. These 76 subscribers have no successful recharge records, so they would be excluded from the result.
+
+A LEFT JOIN keeps all subscribers from the subscribers table, including those without successful recharges, and shows NULL for the missing recharge details
+
+Subscribers who never successfully recharged: 76
+Subscribers with zero tenure: 68
+
+Query-3
+
+     city  rank_1_subscribers
+Bengaluru                  10
+  Chennai                  10
+    Delhi                   5
+Hyderabad                   5
+  Kolkata                   2
+   Mumbai                   6
+     Pune                   4
+
+Query-4
+
+subscriber_id recharge_id recharge_date  amount_inr  running_total
+      TP00010     R000053    2025-10-15       498.0          498.0
+      TP00010     R000055    2025-12-15       498.0          996.0
+      TP00010     R000056    2026-01-15       498.0         1494.0
+      TP00010     R000057    2026-02-15       498.0         1992.0
+      TP00010     R000058    2026-03-13       498.0         2490.0
+
+Number of successful recharges: 5
+Final running total: 2490.0
