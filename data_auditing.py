@@ -125,8 +125,3 @@ print(
     unknown_subscribers.sum()
 )
 
-
-print("\n" + "=" * 65)
-print("RAW DATA AUDIT COMPLETED")
-print("=" * 65)
-
