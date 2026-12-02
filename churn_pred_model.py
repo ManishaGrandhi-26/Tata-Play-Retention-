@@ -22,9 +22,7 @@ from sklearn.metrics import (
     confusion_matrix
 )
 
-# --------------------------------------------------
-# 1. PATHS
-# --------------------------------------------------
+# loading the paths of data files
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -37,9 +35,7 @@ SUBSCRIBERS_FILE = os.path.join(CLEAN_DIR, "subscribers.csv")
 RECHARGES_FILE = os.path.join(CLEAN_DIR, "recharges.csv")
 
 
-# --------------------------------------------------
-# 2. LOAD CLEAN DATA
-# --------------------------------------------------
+# clean data loading for use
 
 subscribers = pd.read_csv(SUBSCRIBERS_FILE)
 recharges = pd.read_csv(RECHARGES_FILE)
@@ -48,9 +44,7 @@ print("Subscribers shape:", subscribers.shape)
 print("Recharges shape:", recharges.shape)
 
 
-# --------------------------------------------------
-# 3. PREPARE TARGET
-# --------------------------------------------------
+# preparing the target variable
 
 # Supports numeric 0/1 and common Yes/No labels.
 if not pd.api.types.is_numeric_dtype(subscribers["churned"]):
@@ -76,9 +70,7 @@ subscribers["churned"] = pd.to_numeric(
 ).astype(int)
 
 
-# --------------------------------------------------
-# 4. CREATE THREE RECHARGE FEATURES
-# --------------------------------------------------
+# CREATE THREE RECHARGE FEATURES
 
 CUTOFF = pd.Timestamp("2026-03-31")
 WINDOW_START = pd.Timestamp("2025-10-01")
@@ -168,9 +160,7 @@ print("Missing recency_days:", df["recency_days"].isna().sum())
 print("Expected missing recency_days: 76")
 
 
-# --------------------------------------------------
-# 5. DEFINE FEATURES AND TARGET
-# --------------------------------------------------
+# defining the target and the features for the model
 
 numeric_features = [
     "tenure_months",
@@ -222,11 +212,6 @@ if missing_columns:
 for col in numeric_features + leakage_numeric:
     df[col] = pd.to_numeric(df[col], errors="coerce")
 
-# Keep the future numeric feature missing where blank.
-# It will be imputed by the pipeline in the leakage experiment.
-
-# Keep the future categorical feature categorical.
-# Preserve missing values for the categorical imputer.
 df["closure_request_logged"] = (
     df["closure_request_logged"]
     .astype(object)
@@ -248,9 +233,7 @@ print("\nMODELLING TABLE")
 print("Rows:", len(df))
 print("Churners:", int(y.sum()))
 print("Churn percentage:", round(y.mean() * 100, 2))
-# --------------------------------------------------
-# 6. THREE-WAY STRATIFIED SPLIT
-# --------------------------------------------------
+# THREE-WAY STRATIFIED SPLIT
 
 # First hold out 20% for the final test set.
 X_remaining, X_test, y_remaining, y_test = train_test_split(
@@ -286,9 +269,7 @@ for name, features, labels in [
         "| Rows:", len(features),
         "| Churners:", int(labels.sum())
     )
-    # --------------------------------------------------
-# 7. PREPROCESSOR FACTORY
-# --------------------------------------------------
+# PREPROCESSOR FACTORY
 
 def make_preprocessor(numeric_cols, categorical_cols):
 
@@ -308,9 +289,7 @@ def make_preprocessor(numeric_cols, categorical_cols):
     ])
 
 
-# --------------------------------------------------
-# 8. LEAKAGE EXPERIMENT
-# --------------------------------------------------
+# leakage test for the data
 
 leaky_preprocessor = make_preprocessor(
     numeric_features + leakage_numeric,
@@ -364,9 +343,7 @@ print("Churn F1:", round(
     f1_score(y_val, clean_rf_predictions), 3
 ))
 
-# --------------------------------------------------
-# 9. FIT PREPROCESSOR ON TRAINING DATA ONLY
-# --------------------------------------------------
+# preprocessing step for training data only
 
 preprocessor = make_preprocessor(
     numeric_features,
@@ -421,10 +398,7 @@ print(
     round(df["tenure_months"].mean(), 2)
 )
 
-
-# --------------------------------------------------
-# 10. CHECK MISSING VALUES AFTER TRANSFORMATION
-# --------------------------------------------------
+# checking the missing values after applying the preprocessing step
 
 def count_missing_values(matrix):
     if sparse.issparse(matrix):
@@ -448,9 +422,7 @@ print(
     count_missing_values(X_test_transformed)
 )
 
-# --------------------------------------------------
-# 11. PIPELINE HELPER
-# --------------------------------------------------
+# pipeline creator
 
 def make_model(classifier):
     return Pipeline([
@@ -458,10 +430,7 @@ def make_model(classifier):
         ("classifier", classifier)
     ])
 
-
-# --------------------------------------------------
-# 12. MAJORITY-CLASS BASELINE
-# --------------------------------------------------
+# MAJORITY-CLASS BASELINE
 
 baseline_predictions = np.zeros(len(y_val), dtype=int)
 
@@ -473,10 +442,7 @@ print("Churn F1:", round(
     f1_score(y_val, baseline_predictions, zero_division=0), 3
 ))
 
-
-# --------------------------------------------------
-# 13. LOGISTIC REGRESSION
-# --------------------------------------------------
+# logistic regression for data prepared
 
 logistic_model = make_model(
     LogisticRegression(max_iter=1000)
@@ -501,9 +467,7 @@ print("Validation churn F1:", round(
 ))
 
 
-# --------------------------------------------------
-# 14. UNRESTRICTED DECISION TREE
-# --------------------------------------------------
+# decision tree classifier for classification of churn or unchurned
 
 tree_model = make_model(
     DecisionTreeClassifier(random_state=42)
@@ -523,9 +487,7 @@ print("Validation churn F1:", round(
 ))
 
 
-# --------------------------------------------------
-# 15. DEFAULT RANDOM FOREST
-# --------------------------------------------------
+# Random forest classifier for classification of churn or unchurned
 
 default_rf_model = make_model(
     RandomForestClassifier(
@@ -548,9 +510,7 @@ print("Validation churn F1:", round(
 ))
 
 
-# --------------------------------------------------
-# 16. DECISION TREE MAX_DEPTH SWEEP
-# --------------------------------------------------
+# DECISION TREE MAX_DEPTH SWEEP
 
 depth_results = []
 
@@ -583,9 +543,7 @@ depth_results_df = pd.DataFrame(depth_results)
 print("\nDECISION TREE DEPTH RESULTS")
 print(depth_results_df.round(3).to_string(index=False))
 
-# --------------------------------------------------
-# 17. CROSS-VALIDATION SETUP
-# --------------------------------------------------
+# CROSS-VALIDATION SETUP
 
 cv = StratifiedKFold(
     n_splits=5,
@@ -593,10 +551,7 @@ cv = StratifiedKFold(
     random_state=42
 )
 
-
-# --------------------------------------------------
-# 18. LOGISTIC REGRESSION GRID SEARCH
-# --------------------------------------------------
+#LOGISTIC REGRESSION GRID SEARCH
 
 logistic_pipeline = make_model(
     LogisticRegression(max_iter=1000)
@@ -632,10 +587,7 @@ print(
     )
 )
 
-
-# --------------------------------------------------
-# 19. RANDOM FOREST GRID SEARCH
-# --------------------------------------------------
+# RANDOM FOREST GRID SEARCH
 
 rf_pipeline = make_model(
     RandomForestClassifier(random_state=42)
@@ -672,9 +624,8 @@ print(
         3
     )
 )
-# --------------------------------------------------
-# 20. BUSINESS COST FUNCTION
-# --------------------------------------------------
+
+# BUSINESS COST FUNCTION
 
 COST_MISSED_CHURNER = 1200
 COST_NEEDLESS_OFFER = 300
@@ -706,9 +657,7 @@ def calculate_cost(y_true, predictions):
     }
 
 
-# --------------------------------------------------
-# 21. VALIDATION THRESHOLD SEARCH
-# --------------------------------------------------
+# VALIDATION THRESHOLD SEARCH
 
 def find_best_threshold(model, X_validation, y_validation):
 
@@ -780,9 +729,7 @@ rf_cost_curve.to_csv(
     index=False
 )
 
-# --------------------------------------------------
-# 22. TEST EVALUATION FUNCTION
-# --------------------------------------------------
+# TEST EVALUATION FUNCTION
 
 def evaluate_test_model(model, threshold, X_test, y_test):
 
@@ -835,10 +782,7 @@ rf_test_result = evaluate_test_model(
     y_test
 )
 
-
-# --------------------------------------------------
-# 23. PRINT TEST RESULTS
-# --------------------------------------------------
+# PRINT TEST RESULTS
 
 def print_test_result(name, result):
 
@@ -873,10 +817,7 @@ print_test_result(
     rf_test_result
 )
 
-
-# --------------------------------------------------
-# 24. REFERENCE POLICIES
-# --------------------------------------------------
+# REFERENCE POLICIES
 
 test_churners = int(y_test.sum())
 test_non_churners = len(y_test) - test_churners
@@ -897,9 +838,7 @@ print("Test non-churners:", test_non_churners)
 print("No-action cost: INR", no_action_cost)
 print("Offer-everybody cost: INR", offer_everybody_cost)
 
-# --------------------------------------------------
-# 25. SELECT MODEL USING VALIDATION COST
-# --------------------------------------------------
+# SELECT MODEL USING VALIDATION COST
 
 lr_validation_cost = int(
     lr_cost_curve["cost"].min()
@@ -934,9 +873,7 @@ print(
 print("Selected threshold:", selected_threshold)
 
 
-# --------------------------------------------------
-# 26. CHECK FINAL TEST REQUIREMENTS
-# --------------------------------------------------
+# CHECK FINAL TEST REQUIREMENTS
 
 maximum_allowed_cost = 0.60 * no_action_cost
 
@@ -957,9 +894,7 @@ print(
     selected_test_result["f1"] >= 0.50
 )
 
-# --------------------------------------------------
-# 27. RANDOM FOREST FEATURE IMPORTANCE
-# --------------------------------------------------
+# RANDOM FOREST FEATURE IMPORTANCE
 
 rf_classifier = best_rf_model.named_steps["classifier"]
 
@@ -982,9 +917,8 @@ print("\nTOP FIVE RANDOM FOREST FEATURES")
 print(
     importance_df.head(5).round(4).to_string(index=False)
 )
-# --------------------------------------------------
-# 28. LOGISTIC REGRESSION COEFFICIENTS
-# --------------------------------------------------
+
+#LOGISTIC REGRESSION COEFFICIENTS
 
 lr_classifier = best_logistic_model.named_steps["classifier"]
 
@@ -1020,9 +954,7 @@ for feature in features_to_explain:
         print(
             matching_rows.round(4).to_string(index=False)
         )
-# --------------------------------------------------
-# 29. SAVE MODEL
-# --------------------------------------------------
+# SAVE MODEL
 
 MODEL_PATH = os.path.join(
     OUTPUT_DIR,
@@ -1048,9 +980,7 @@ print(MODEL_PATH)
 print(THRESHOLD_PATH)
 
 
-# --------------------------------------------------
-# 30. RELOAD MODEL
-# --------------------------------------------------
+# RELOAD MODEL
 
 loaded_model = joblib.load(MODEL_PATH)
 
@@ -1062,9 +992,7 @@ with open(
     loaded_threshold = float(file.read())
 
 
-# --------------------------------------------------
-# 31. VERIFY ORIGINAL AND RELOADED PREDICTIONS
-# --------------------------------------------------
+# VERIFY ORIGINAL AND RELOADED PREDICTIONS
 
 original_probabilities = selected_model.predict_proba(
     X_test
@@ -1097,9 +1025,8 @@ print(
         reloaded_predictions
     )
 )
-# --------------------------------------------------
-# 32. EXPORT TEST SCORES
-# --------------------------------------------------
+
+# EXPORT TEST SCORES
 
 test_scores = pd.DataFrame({
     "subscriber_id": df.loc[
