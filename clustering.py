@@ -19,10 +19,7 @@ from sklearn.metrics import (
     mean_squared_error
 )
 
-
-# ============================================================
-# 1. PATHS AND DATA LOADING
-# ============================================================
+# reading path and data loading
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -50,9 +47,7 @@ if len(test_scores) != 480:
     raise ValueError("Expected 480 Part B test scores.")
 
 
-# ============================================================
-# TASK 1: K-MEANS CLUSTERING
-# ============================================================
+# K-MEANS clustering
 
 print("\n========== TASK 1: K-MEANS ==========")
 
@@ -107,10 +102,7 @@ CHOSEN_K = 4
 kmeans = kmeans_models[CHOSEN_K]
 subscribers["segment_id"] = kmeans.labels_
 
-
-# ============================================================
-# TASK 2: PROFILE AND NAME SEGMENTS
-# ============================================================
+# naming the segments based on their actual profiles
 
 print("\n========== TASK 2: SEGMENT PROFILES ==========")
 
@@ -199,10 +191,7 @@ segments_output.to_csv(
 print("\nsegments.csv saved.")
 print("Rows:", len(segments_output))
 
-
-# ============================================================
-# NEW SUBSCRIBER: MANUAL CENTROID DISTANCE
-# ============================================================
+#  manually assign a new subscriber to a segment using Euclidean distance.
 
 print("\nNEW SUBSCRIBER ASSIGNMENT")
 
@@ -246,10 +235,7 @@ assert nearest_segment == predicted_segment
 
 print("Manual calculation and KMeans prediction agree.")
 
-
-# ============================================================
-# TASK 3A: CORRELATION MATRIX
-# ============================================================
+# buliding the co-rrelation matrix and identifying pairs of features with absolute correlation above 0.9.
 
 print("\n========== TASK 3A: COLLINEARITY ==========")
 
@@ -289,10 +275,7 @@ for i in range(len(correlation_features)):
                 round(value, 3)
             )
 
-
-# ============================================================
-# TASK 3B: LINEAR REGRESSION, RIDGE AND LASSO
-# ============================================================
+# calculating linear regression, ridge regression, and lasso regression models to predict next-cycle recharge for non-churned subscribers.
 
 print("\n========== TASK 3B: SPEND PREDICTION ==========")
 
@@ -396,10 +379,7 @@ lasso_grid.fit(X_train, y_train)
 
 best_lasso = lasso_grid.best_estimator_
 
-
-# ============================================================
-# REGRESSION MODEL EVALUATION
-# ============================================================
+# model evaluation helper function
 
 def evaluate_regression_model(
     model_name,
@@ -475,10 +455,7 @@ print("BEST RIDGE CV R2:", round(ridge_grid.best_score_, 4))
 print("\nBEST LASSO PARAMETERS:", lasso_grid.best_params_)
 print("BEST LASSO CV R2:", round(lasso_grid.best_score_, 4))
 
-
-# ============================================================
-# TASK 3C: LASSO ZERO COEFFICIENTS
-# ============================================================
+# lasso coefficients and features with exactly zero coefficients.
 
 print("\n========== TASK 3C: LASSO COEFFICIENTS ==========")
 
@@ -497,10 +474,7 @@ zero_coefficients = lasso_coefficients[
 print("\nFEATURES WITH EXACTLY ZERO COEFFICIENTS")
 print(zero_coefficients.index.tolist())
 
-
-# ============================================================
-# TASK 3D: COEFFICIENT STABILITY EXPERIMENT
-# ============================================================
+# checking the stability of linear regression and ridge regression coefficients for hours_watched_per_week across 5 random 80% samples of the training data.
 
 print("\n========== TASK 3D: STABILITY EXPERIMENT ==========")
 
@@ -576,10 +550,7 @@ print("\nPOPULATION STANDARD DEVIATION")
 print("Linear Regression:", round(linear_std, 4))
 print("Ridge alpha=30:", round(ridge_std, 4))
 
-
-# ============================================================
-# TASK 4: REVENUE AT RISK
-# ============================================================
+# predicting revenue at risk for the 480 test subscribers using the best ridge regression model and the churn probabilities.
 
 print("\n========== TASK 4: REVENUE AT RISK ==========")
 
