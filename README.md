@@ -357,3 +357,14 @@ Columns: ['subscriber_id', 'churn_probability', 'churned']
 2       TP01980           0.137223        0
 3       TP00432           0.080790        0
 4       TP01395           0.227682        0
+
+**Part-C**
+Collinearity: The viewing-related variables are highly correlated, meaning they contain overlapping information. This can make individual Linear Regression coefficients unstable even when overall predictions remain accurate.
+
+Lasso: Lasso performs feature selection by shrinking some coefficients to exactly zero. It removes redundant predictors when other correlated features already provide similar information.
+
+Stability: Linear Regression's hours-watched coefficient has a population standard deviation of approximately 1.95 across the five samples, compared with approximately 0.90 for Ridge. Ridge therefore produces more stable coefficients when the predictors are correlated.
+
+Revenue at risk: Revenue at risk is calculated by multiplying each test subscriber's churn probability by their predicted next-cycle recharge amount. The top-15 list is built from test-set subscribers whose outcomes are already known, so it illustrates the prioritisation method and is not a forward-looking evaluation.
+
+Important: The test-set subscribers are used here because the assignment explicitly asks for a priority list from Part B's 480 test scores. This is a demonstration of the method, not a claim that those subscribers' future churn outcomes are unknown.
