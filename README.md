@@ -168,3 +168,192 @@ Framing question	                                               Answer
 The target dataset is imbalanced because only 21.42% of subscribers churned, while 78.58% did not churn. Therefore, accuracy alone is not a sufficient evaluation metric. The model should also be evaluated using precision, recall, F1-score, and a confusion matrix.
 
 Since missing an actual churner costs INR 1,200, compared with INR 300 for an unnecessary retention offer, the business should pay particular attention to identifying actual churners (recall)
+
+Subscribers shape: (2400, 17)
+Recharges shape: (12985, 6)
+
+RECHARGE FEATURE CHECK
+Missing recency_days: 76
+Expected missing recency_days: 76
+
+MODELLING TABLE
+Rows: 2400
+Churners: 514
+Churn percentage: 21.42
+
+DATA SPLIT
+Training | Rows: 1440 | Churners: 308
+Validation | Rows: 480 | Churners: 103
+Test | Rows: 480 | Churners: 103
+
+RANDOM FOREST WITH LEAKAGE
+Accuracy: 0.983
+Churn F1: 0.961
+
+RANDOM FOREST WITHOUT LEAKAGE
+Accuracy: 0.823
+Churn F1: 0.514
+
+PREPROCESSING RESULTS
+Output columns: 31
+Learned median age: 38.0
+Scaler mean tenure_months: 22.65
+Full-data mean tenure_months: 22.46
+Training missing values: 0
+Validation missing values: 0
+Test missing values: 0
+
+MAJORITY CLASS BASELINE
+Accuracy: 0.785
+Churn F1: 0.0
+
+LOGISTIC REGRESSION
+Validation accuracy: 0.833
+Validation precision: 0.646
+Validation recall: 0.495
+Validation churn F1: 0.56
+
+UNRESTRICTED DECISION TREE
+Training accuracy: 1.0
+Validation churn F1: 0.459
+
+DEFAULT RANDOM FOREST
+Training accuracy: 1.0
+Validation churn F1: 0.514
+
+DECISION TREE DEPTH RESULTS
+ max_depth  training_accuracy  validation_churn_f1
+         1              0.815                0.434
+         2              0.832                0.413
+         3              0.839                0.408
+         4              0.844                0.422
+         5              0.862                0.529
+         6              0.883                0.545
+         7              0.908                0.488
+         8              0.924                0.489
+         9              0.944                0.468
+        10              0.957                0.440
+
+LOGISTIC REGRESSION GRID SEARCH
+Combinations: 5
+Model fits: 25
+Best parameters: {'classifier__C': 100}
+Best mean CV F1: 0.507
+CV F1 standard deviation: 0.035
+
+RANDOM FOREST GRID SEARCH
+Combinations: 45
+Model fits: 225
+Best parameters: {'classifier__max_depth': 8, 'classifier__max_features': 5, 'classifier__n_estimators': 100}
+Best mean CV F1: 0.439
+CV F1 standard deviation: 0.061
+
+LOGISTIC REGRESSION VALIDATION COST CURVE
+ tn  fp  fn  tp   cost  threshold
+199 178  10  93  65400       0.10
+241 136  17  86  61200       0.15
+265 112  19  84  56400       0.20
+287  90  28  75  60600       0.25
+300  77  32  71  61500       0.30
+313  64  36  67  62400       0.35
+328  49  41  62  63900       0.40
+339  38  46  57  66600       0.45
+348  29  53  50  72300       0.50
+354  23  57  46  75300       0.55
+360  17  62  41  79500       0.60
+365  12  64  39  80400       0.65
+367  10  69  34  85800       0.70
+370   7  72  31  88500       0.75
+375   2  76  27  91800       0.80
+377   0  82  21  98400       0.85
+377   0  91  12 109200       0.90
+Best threshold: 0.2
+Minimum validation cost: INR 56400
+
+RANDOM FOREST VALIDATION COST CURVE
+ tn  fp  fn  tp   cost  threshold
+141 236   5  98  76800       0.10
+209 168  11  92  63600       0.15
+251 126  15  88  55800       0.20
+284  93  22  81  54300       0.25
+308  69  27  76  53100       0.30
+325  52  36  67  58800       0.35
+339  38  39  64  58200       0.40
+349  28  48  55  66000       0.45
+361  16  59  44  75600       0.50
+366  11  72  31  89700       0.55
+374   3  83  20 100500       0.60
+376   1  89  14 107100       0.65
+377   0  91  12 109200       0.70
+377   0  99   4 118800       0.75
+377   0 102   1 122400       0.80
+377   0 102   1 122400       0.85
+377   0 103   0 123600       0.90
+Best threshold: 0.3
+Minimum validation cost: INR 53100
+
+TUNED LOGISTIC REGRESSION
+Threshold: 0.2
+TN / FP / FN / TP: 275 / 102 / 17 / 86
+Precision: 0.457
+Recall: 0.835
+F1: 0.591
+Total cost: INR 51000
+
+TUNED RANDOM FOREST
+Threshold: 0.3
+TN / FP / FN / TP: 310 / 67 / 29 / 74
+Precision: 0.525
+Recall: 0.718
+F1: 0.607
+Total cost: INR 54900
+
+REFERENCE POLICIES
+Test churners: 103
+Test non-churners: 377
+No-action cost: INR 123600
+Offer-everybody cost: INR 113100
+
+SELECTED MODEL
+Model: Random Forest
+Selected using validation cost.
+Validation cost: INR 53100
+Selected threshold: 0.3
+
+FINAL TEST REQUIREMENT CHECK
+Test cost <= 60% of no-action cost: True
+Test recall >= 0.55: True
+Test F1 >= 0.50: True
+
+TOP FIVE RANDOM FOREST FEATURES
+               feature  importance
+num__support_calls_90d      0.1961
+     num__recency_days      0.0906
+    num__tenure_months      0.0818
+     num__n_success_6m      0.0786
+num__hd_hours_per_week      0.0668
+
+LOGISTIC REGRESSION COEFFICIENTS
+               feature  coefficient
+num__support_calls_90d       1.0747
+           feature  coefficient
+num__tenure_months      -0.5112
+         feature  coefficient
+num__n_failed_6m       0.2111
+
+MODEL SAVED
+D:\impdocs\tata-play-retention\outputs\churn_model.joblib
+D:\impdocs\tata-play-retention\outputs\churn_threshold.txt
+Original and reloaded probabilities identical: True
+Original and reloaded predictions identical: True
+
+TEST SCORES EXPORTED
+File: D:\impdocs\tata-play-retention\outputs\test_scores.csv
+Rows: 480
+Columns: ['subscriber_id', 'churn_probability', 'churned']
+  subscriber_id  churn_probability  churned
+0       TP02319           0.053717        0
+1       TP00393           0.121005        0
+2       TP01980           0.137223        0
+3       TP00432           0.080790        0
+4       TP01395           0.227682        0
