@@ -1,3 +1,4 @@
+**Part-A**
 subscribers audit results
 ========== Subscribers AUDIT ==========
 Shape: (2415, 17)
@@ -151,3 +152,19 @@ subscriber_id recharge_id recharge_date  amount_inr  running_total
 
 Number of successful recharges: 5
 Final running total: 2490.0
+
+**Part-B**
+Framing question	                                               Answer
+1. What decision does the prediction drive?	                    The prediction helps the retention team identify subscribers                                                                 who are likely to churn in April 2026 so that they can                                                                       prioritize proactive retention efforts.
+   
+2. Who acts on the prediction, and what do they do differently? The retention team uses churn predictions to prioritize                                                                      high-risk subscribers, contact them, understand their                                                                        concerns,and offer suitable retention deals where                                                                            appropriate.
+   
+3. What is the exact target column?	                            churned — the column indicating whether a subscriber churned                                                                 in April 2026.
+   
+4. Is the target a number, a category, or absent?	              It is a binary categorical target with two classes: 1                                                                        (churned) and 0 (not churned).
+   
+5. What does a wrong prediction cost?	                          False Negative: Missing a subscriber who actually leaves                                                                     costs INR 1,200 in lost revenue. False Positive: Offering a                                                                  retention deal to a subscriber who would have stayed costs                                                                   INR 300.
+
+The target dataset is imbalanced because only 21.42% of subscribers churned, while 78.58% did not churn. Therefore, accuracy alone is not a sufficient evaluation metric. The model should also be evaluated using precision, recall, F1-score, and a confusion matrix.
+
+Since missing an actual churner costs INR 1,200, compared with INR 300 for an unnecessary retention offer, the business should pay particular attention to identifying actual churners (recall)
