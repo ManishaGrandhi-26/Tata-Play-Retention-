@@ -24,7 +24,9 @@ subscribers = pd.read_csv(
 
 print("Original recharge shape:", recharges.shape)
 
-# REMOVE EXACT DUPLICATE ROWS
+# remove duplicate rows based on all columns based on the requirement to ensure that 
+# each recharge record is unique and to avoid any potential issues with data integrity or 
+# analysis that may arise from having duplicate records in the dataset.
 
 original_rows = len(recharges)
 
@@ -35,7 +37,7 @@ duplicates_removed = original_rows - len(recharges)
 print("\nDuplicate rows removed:", duplicates_removed)
 print("Rows after duplicate removal:", len(recharges))
 
-#REMOVE UNKNOWN SUBSCRIBERS
+# remove rows with unknown subscriber IDs based on the requirement to ensure that
 
 valid_subscriber_ids = set(subscribers["subscriber_id"])
 
@@ -50,7 +52,9 @@ recharges = recharges.loc[~unknown_subscribers].copy()
 print("\nUnknown subscriber rows removed:", unknown_rows_removed)
 print("Rows after removing unknown subscribers:", len(recharges))
 
-# LOWERCASE RECHARGE STATUS
+# lowercase and strip whitespace from the status column to standardize the values for analysis 
+# and reporting, ensuring that variations in capitalization or leading/trailing spaces 
+# do not affect the interpretation of the data.
 
 recharges["status"] = (
     recharges["status"]
@@ -62,7 +66,7 @@ recharges["status"] = (
 print("\nStandardised status counts:")
 print(recharges["status"].value_counts().to_string())
 
-# CONVERT AMOUNT TO NUMERIC
+# convert the amount_inr column to numeric, coercing errors to NaN, to ensure that the
 
 original_amount = recharges["amount_inr"].copy()
 
@@ -101,7 +105,9 @@ remaining_missing_amounts = recharges["amount_inr"].isna().sum()
 
 print("Remaining missing amounts:", remaining_missing_amounts)
 
-#PARSE RECHARGE DATE
+# parsing the recharge_date column to datetime format, coercing errors to NaT, 
+# to ensure that the dates are in a consistent format for analysis and reporting, 
+# and to handle any invalid date entries gracefully.
 
 original_date = recharges["recharge_date"].copy()
 
@@ -114,7 +120,7 @@ invalid_dates = recharges["recharge_date"].isna().sum()
 
 print("\nInvalid dates after parsing:", invalid_dates)
 
-# SUCCESSFUL RECHARGE STATISTICS
+# recharges_cleaning.py is a script that performs data cleaning and preprocessing on recharge data. It removes duplicate rows, filters out unknown subscriber IDs, standardizes the status column, converts the amount_inr column to numeric, and parses the recharge_date column to datetime format. The cleaned data is then saved to CSV files for further analysis or modeling.
 
 print("\nFinal status counts:")
 print(
@@ -140,7 +146,7 @@ print(
     f"{total_successful_amount:,.0f}"
 )
 
-#SAVE CLEANED SUBSCRIBER DATA
+# saving the cleaned subscribers and recharges data to CSV files in the clean directory for further analysis or modeling.
 
 subscriber_output = os.path.join(
     CLEAN_DIR,
@@ -149,7 +155,7 @@ subscriber_output = os.path.join(
 
 subscribers.to_csv(subscriber_output, index=False)
 
-# SAVE CLEANED RECHARGE DATA
+# Saving the cleaned recharges data to a CSV file in the clean directory for further analysis or modeling.
 
 recharge_output = os.path.join(
     CLEAN_DIR,
@@ -158,7 +164,7 @@ recharge_output = os.path.join(
 
 recharges.to_csv(recharge_output, index=False)
 
-#COPY PLANS DATA WITHOUT CHANGES
+# copying the plans table without applying any cleaning rules, as it is assumed to be clean and does not require any modifications. The plans data is saved to a CSV file in the clean directory for further analysis or modeling.
 
 plans_input = os.path.join(
     RAW_DIR,

@@ -1,7 +1,7 @@
 import pandas as pd
 
 
-# LOAD DATASETS
+# loading the required csv files from the respective directories and storing them in pandas dataframes
 
 
 subscribers = pd.read_csv(
@@ -14,7 +14,9 @@ recharges = pd.read_csv(
 
 
 
-#  AUDIT FUNCTION
+#  audit function to check the shape, data types, missing values, and duplicates in the dataframes which is main step in data preprocessing and cleaning 
+# to ensure that the data is in a suitable format for analysis and modeling.
+#  This function will help identify any issues with the data that need to be addressed before proceeding with further analysis or modeling.
 
 
 def audit_data(df, name):
@@ -37,7 +39,7 @@ def audit_data(df, name):
 
 
 
-#  CALL AUDIT FUNCTION
+# calling the audit_data function for both subscribers and recharges dataframes to perform the data auditing process and print the results for each dataframe. This will help in understanding the quality of the data and identifying any potential issues that need to be addressed before further analysis or modeling.
 
 
 audit_data(subscribers, "Subscribers")

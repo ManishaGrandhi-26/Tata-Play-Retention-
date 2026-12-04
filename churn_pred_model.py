@@ -70,7 +70,7 @@ subscribers["churned"] = pd.to_numeric(
 ).astype(int)
 
 
-# CREATE THREE RECHARGE FEATURES
+# creating features from the recharges table
 
 CUTOFF = pd.Timestamp("2026-03-31")
 WINDOW_START = pd.Timestamp("2025-10-01")
@@ -269,7 +269,7 @@ for name, features, labels in [
         "| Rows:", len(features),
         "| Churners:", int(labels.sum())
     )
-# PREPROCESSOR FACTORY
+# preprocessing function for the model
 
 def make_preprocessor(numeric_cols, categorical_cols):
 
@@ -317,7 +317,7 @@ print("Churn F1:", round(
 ))
 
 
-# Without leakage
+# data preprocessing and model training without leakage
 clean_preprocessor = make_preprocessor(
     numeric_features,
     categorical_features
@@ -430,7 +430,7 @@ def make_model(classifier):
         ("classifier", classifier)
     ])
 
-# MAJORITY-CLASS BASELINE
+# checking the baseline model for the data using the majority class
 
 baseline_predictions = np.zeros(len(y_val), dtype=int)
 
@@ -510,7 +510,7 @@ print("Validation churn F1:", round(
 ))
 
 
-# DECISION TREE MAX_DEPTH SWEEP
+# max depth tuning for decision tree classifier
 
 depth_results = []
 
@@ -543,7 +543,7 @@ depth_results_df = pd.DataFrame(depth_results)
 print("\nDECISION TREE DEPTH RESULTS")
 print(depth_results_df.round(3).to_string(index=False))
 
-# CROSS-VALIDATION SETUP
+# cross-validation setup
 
 cv = StratifiedKFold(
     n_splits=5,
@@ -551,7 +551,7 @@ cv = StratifiedKFold(
     random_state=42
 )
 
-#LOGISTIC REGRESSION GRID SEARCH
+# grid search for hyperparameter tuning of logistic regression and random forest classifiers
 
 logistic_pipeline = make_model(
     LogisticRegression(max_iter=1000)
@@ -587,7 +587,7 @@ print(
     )
 )
 
-# RANDOM FOREST GRID SEARCH
+# grid search for hyperparameter tuning of random forest classifier
 
 rf_pipeline = make_model(
     RandomForestClassifier(random_state=42)
@@ -625,7 +625,7 @@ print(
     )
 )
 
-# BUSINESS COST FUNCTION
+# budgeted costs for the churn prediction model
 
 COST_MISSED_CHURNER = 1200
 COST_NEEDLESS_OFFER = 300
@@ -657,7 +657,7 @@ def calculate_cost(y_true, predictions):
     }
 
 
-# VALIDATION THRESHOLD SEARCH
+# validation threshold selection function for the model
 
 def find_best_threshold(model, X_validation, y_validation):
 
@@ -729,7 +729,7 @@ rf_cost_curve.to_csv(
     index=False
 )
 
-# TEST EVALUATION FUNCTION
+# evaluate test model function for the model
 
 def evaluate_test_model(model, threshold, X_test, y_test):
 
@@ -782,8 +782,7 @@ rf_test_result = evaluate_test_model(
     y_test
 )
 
-# PRINT TEST RESULTS
-
+# test result printing function for the model
 def print_test_result(name, result):
 
     print(f"\n{name}")
@@ -817,7 +816,7 @@ print_test_result(
     rf_test_result
 )
 
-# REFERENCE POLICIES
+# policy cost comparison for the model
 
 test_churners = int(y_test.sum())
 test_non_churners = len(y_test) - test_churners
@@ -838,7 +837,7 @@ print("Test non-churners:", test_non_churners)
 print("No-action cost: INR", no_action_cost)
 print("Offer-everybody cost: INR", offer_everybody_cost)
 
-# SELECT MODEL USING VALIDATION COST
+# selecting the best model based on validation cost for the model
 
 lr_validation_cost = int(
     lr_cost_curve["cost"].min()
@@ -873,7 +872,7 @@ print(
 print("Selected threshold:", selected_threshold)
 
 
-# CHECK FINAL TEST REQUIREMENTS
+# checking if the selected model meets the final test requirements
 
 maximum_allowed_cost = 0.60 * no_action_cost
 
@@ -894,7 +893,7 @@ print(
     selected_test_result["f1"] >= 0.50
 )
 
-# RANDOM FOREST FEATURE IMPORTANCE
+# random forest feature importance for the model
 
 rf_classifier = best_rf_model.named_steps["classifier"]
 
@@ -918,7 +917,7 @@ print(
     importance_df.head(5).round(4).to_string(index=False)
 )
 
-#LOGISTIC REGRESSION COEFFICIENTS
+# logistic regression coefficients for the model
 
 lr_classifier = best_logistic_model.named_steps["classifier"]
 
@@ -954,7 +953,7 @@ for feature in features_to_explain:
         print(
             matching_rows.round(4).to_string(index=False)
         )
-# SAVE MODEL
+# saving the selected model and threshold for future use in the joblib format and a text file respectively
 
 MODEL_PATH = os.path.join(
     OUTPUT_DIR,
@@ -980,7 +979,7 @@ print(MODEL_PATH)
 print(THRESHOLD_PATH)
 
 
-# RELOAD MODEL
+# model reloading and verification of predictions to ensure that the saved model and threshold can be used for future predictions
 
 loaded_model = joblib.load(MODEL_PATH)
 
@@ -992,7 +991,7 @@ with open(
     loaded_threshold = float(file.read())
 
 
-# VERIFY ORIGINAL AND RELOADED PREDICTIONS
+# verifying that the reloaded model and threshold produce the same predictions as the original model and threshold
 
 original_probabilities = selected_model.predict_proba(
     X_test
@@ -1026,7 +1025,7 @@ print(
     )
 )
 
-# EXPORT TEST SCORES
+# exporting the test scores to a CSV file for further analysis and reporting
 
 test_scores = pd.DataFrame({
     "subscriber_id": df.loc[

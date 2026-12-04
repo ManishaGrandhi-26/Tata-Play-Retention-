@@ -13,7 +13,7 @@ SQL_DIR = os.path.join(BASE_DIR, "sql")
 DB_PATH = os.path.join(BASE_DIR, "data", "tataplay.db")
 SQL_FILE = os.path.join(SQL_DIR, "queries.sql")
 
-#LOAD CLEANED CSV FILES
+# loading the required csv files from the respective directories and storing them in pandas dataframes
 
 subscribers = pd.read_csv(
     os.path.join(CLEAN_DIR, "subscribers.csv")
@@ -33,8 +33,7 @@ print("Subscribers:", subscribers.shape)
 print("Recharges:", recharges.shape)
 print("Plans:", plans.shape)
 
-# CREATE SQLITE DATABASE AND TABLES
-
+# create SQLite database and store the dataframes as tables with names as subscribers, recharges, and plans
 connection = sqlite3.connect(DB_PATH)
 
 subscribers.to_sql(
@@ -61,7 +60,7 @@ plans.to_sql(
 print("\nSQLite database created successfully.")
 print("Database location:", DB_PATH)
 
-#LOAD SQL QUERIES FROM FILE
+# load SQL queries from the file
 
 with open(SQL_FILE, "r", encoding="utf-8") as file:
     sql_content = file.read()
@@ -133,7 +132,7 @@ premium_check = pandas_q1[
 print("\nPandas groupby verification - Premium:")
 print(premium_check.to_string(index=False))
 
-# Q2 - SUBSCRIBERS WHO NEVER SUCCESSFULLY RECHARGED
+# Q2 - finding subscribers who never successfully recharged
 
 print()
 print("Q2 - SUBSCRIBERS WHO NEVER SUCCESSFULLY RECHARGED")
@@ -199,7 +198,7 @@ kolkata_top_four = (
 print("\nKolkata - First four rows:")
 print(kolkata_top_four.to_string(index=False))
 
-# Q4 - RUNNING TOTAL
+# Q4 - total 
 
 print()
 print("Q4 - RUNNING TOTAL FOR TP00010")
@@ -221,7 +220,7 @@ if not q4_result.empty:
         q4_result["running_total"].iloc[-1]
     )
 
-# CLOSE DATABASE CONNECTION
+# closing the database connection
 
 connection.close()
 
